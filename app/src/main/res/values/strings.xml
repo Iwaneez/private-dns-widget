@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Private DNS Switch</string>
+
+    <string name="mode_automatic">Automatic</string>
+    <string name="mode_off">Off</string>
+    <string name="mode_custom">Custom DNS</string>
+
+    <string name="status_custom">Custom DNS is on</string>
+    <string name="status_automatic">Private DNS: Automatic</string>
+    <string name="status_off">Private DNS: Off</string>
+    <string name="status_custom_inactive">Custom DNS is not in use</string>
+    <string name="action_to_automatic">Switch to Automatic</string>
+    <string name="action_to_custom">Turn custom DNS on</string>
+
+    <string name="setup_title">One-time setup needed</string>
+    <string name="setup_text">Android only lets an app change Private DNS after you allow it once from a computer. Enable USB debugging on the phone, connect it and run:</string>
+    <string name="copy_command">Copy command</string>
+    <string name="copied">Copied</string>
+
+    <string name="hostname_label">Custom DNS hostname</string>
+    <string name="hostname_hint" translatable="false">dns.adguard-dns.com</string>
+    <string name="save_hostname">Save hostname</string>
+    <string name="hostname_saved">Hostname saved</string>
+
+    <string name="auto_label">VPN</string>
+    <string name="auto_switch">Switch automatically with VPN</string>
+    <string name="auto_description">When any VPN connects, Private DNS goes to Automatic. When the VPN disconnects, your custom DNS comes back on.</string>
+    <string name="battery_hint">Set the app\'s battery usage to Unrestricted so automatic switching keeps working.</string>
+
+    <string name="shortcuts_label">Shortcuts</string>
+    <string name="add_widget">Add home screen widget</string>
+    <string name="add_tile">Add Quick Settings button</string>
+    <string name="add_widget_manual">Long-press the home screen, choose Widgets and pick Private DNS Switch.</string>
+    <string name="tile_already_added">The button is already in your quick panel.</string>
+
+    <string name="error_no_permission">Finish the one-time setup in the app first.</string>
+    <string name="error_no_hostname">Enter your custom DNS hostname in the app first.</string>
+    <string name="error_failed">Could not change Private DNS.</string>
+    <string name="error_invalid_hostname">That doesn\'t look like a hostname.</string>
+
+    <string name="widget_label">Private DNS switch</string>
+    <string name="widget_description">Tap to switch between your custom DNS and Automatic.</string>
+    <string name="widget_title" translatable="false">Private DNS</string>
+    <string name="widget_short_custom">DNS on</string>
+    <string name="widget_short_automatic">Auto</string>
+    <string name="widget_setup_needed">Tap to finish setup</string>
+    <string name="widget_setup_short">Setup</string>
+
+    <string name="tile_label" translatable="false">Private DNS</string>
+
+    <string name="channel_auto_name">Automatic switching</string>
+    <string name="notification_auto_title">Watching for VPN</string>
+    <string name="notification_auto_text">Private DNS switches to Automatic while a VPN is on.</string>
+</resources>

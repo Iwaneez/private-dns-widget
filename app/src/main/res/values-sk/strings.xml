@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prepínač Private DNS</string>
+
+    <string name="mode_automatic">Automaticky</string>
+    <string name="mode_off">Vypnuté</string>
+    <string name="mode_custom">Vlastné DNS</string>
+
+    <string name="status_custom">Vlastné DNS je zapnuté</string>
+    <string name="status_automatic">Private DNS: Automaticky</string>
+    <string name="status_off">Private DNS: Vypnuté</string>
+    <string name="status_custom_inactive">Vlastné DNS sa nepoužíva</string>
+    <string name="action_to_automatic">Prepnúť na Automaticky</string>
+    <string name="action_to_custom">Zapnúť vlastné DNS</string>
+
+    <string name="setup_title">Treba jednorazové nastavenie</string>
+    <string name="setup_text">Android dovolí appke meniť Private DNS až po tom, čo jej to raz povolíš z počítača. Zapni v telefóne ladenie cez USB, pripoj ho a spusti:</string>
+    <string name="copy_command">Kopírovať príkaz</string>
+    <string name="copied">Skopírované</string>
+
+    <string name="hostname_label">Hostname vlastného DNS</string>
+    <string name="save_hostname">Uložiť hostname</string>
+    <string name="hostname_saved">Hostname uložený</string>
+
+    <string name="auto_label">VPN</string>
+    <string name="auto_switch">Prepínať automaticky s VPN</string>
+    <string name="auto_description">Keď sa pripojí ľubovoľná VPN, Private DNS sa prepne na Automaticky. Keď sa VPN odpojí, vlastné DNS sa znova zapne.</string>
+    <string name="battery_hint">Nastav appke využitie batérie na Neobmedzené, aby automatické prepínanie fungovalo stále.</string>
+
+    <string name="shortcuts_label">Skratky</string>
+    <string name="add_widget">Pridať widget na plochu</string>
+    <string name="add_tile">Pridať tlačidlo do rýchleho panela</string>
+    <string name="add_widget_manual">Podrž prst na ploche, zvoľ Widgety a vyber Prepínač Private DNS.</string>
+    <string name="tile_already_added">Tlačidlo už v rýchlom paneli máš.</string>
+
+    <string name="error_no_permission">Najprv dokonči jednorazové nastavenie v appke.</string>
+    <string name="error_no_hostname">Najprv zadaj v appke hostname vlastného DNS.</string>
+    <string name="error_failed">Private DNS sa nepodarilo zmeniť.</string>
+    <string name="error_invalid_hostname">Toto nevyzerá ako hostname.</string>
+
+    <string name="widget_label">Prepínač Private DNS</string>
+    <string name="widget_description">Ťuknutím prepneš medzi vlastným DNS a Automaticky.</string>
+    <string name="widget_short_custom">DNS zap.</string>
+    <string name="widget_short_automatic">Auto</string>
+    <string name="widget_setup_needed">Ťukni a dokonči nastavenie</string>
+    <string name="widget_setup_short">Nastaviť</string>
+
+    <string name="channel_auto_name">Automatické prepínanie</string>
+    <string name="notification_auto_title">Sledujem VPN</string>
+    <string name="notification_auto_text">Počas zapnutej VPN je Private DNS na Automaticky.</string>
+</resources>

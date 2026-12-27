@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#1B8755</color>
+
+    <color name="card">#EDF1EE</color>
+    <color name="notice_bg">#FFF1D6</color>
+    <color name="notice_code_bg">#F7E2B4</color>
+    <color name="notice_text">#4A3600</color>
+
+    <color name="button_primary_bg">#FFFFFF</color>
+    <color name="button_primary_text">#14653F</color>
+    <color name="button_secondary_bg">#E2E8E4</color>
+    <color name="button_secondary_text">#1B1F1D</color>
+
+    <!-- Shared by the widget and the status card: "on" is white on accent in both themes. -->
+    <color name="widget_on_text">#FFFFFF</color>
+    <color name="widget_on_subtext">#D6F0E2</color>
+    <color name="widget_off_bg">#F4F6F5</color>
+    <color name="widget_off_text">#1B1F1D</color>
+    <color name="widget_off_subtext">#56605B</color>
+</resources>
