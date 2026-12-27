@@ -95,13 +95,34 @@
                 android:textStyle="bold" />
 
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/SetupText"
                 android:layout_marginTop="6dp"
-                android:lineSpacingMultiplier="1.15"
-                android:text="@string/setup_text"
-                android:textColor="@color/notice_text"
-                android:textSize="14sp" />
+                android:text="@string/setup_text" />
+
+            <!-- Way 1: on the phone itself, over Wireless debugging -->
+            <TextView
+                style="@style/SetupHeading"
+                android:text="@string/setup_phone_title" />
+
+            <TextView
+                style="@style/SetupText"
+                android:text="@string/setup_phone_steps" />
+
+            <Button
+                android:id="@+id/start_pairing"
+                style="@style/Button.Primary"
+                android:layout_width="match_parent"
+                android:layout_marginTop="12dp"
+                android:text="@string/start_pairing" />
+
+            <!-- Way 2: from a computer -->
+            <TextView
+                style="@style/SetupHeading"
+                android:text="@string/setup_computer_title" />
+
+            <TextView
+                style="@style/SetupText"
+                android:text="@string/setup_computer_text" />
 
             <TextView
                 android:id="@+id/adb_command"

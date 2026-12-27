@@ -1,5 +1,6 @@
 package io.github.iwaneez.privatedns
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.StatusBarManager
@@ -9,6 +10,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.graphics.drawable.Icon
 import android.net.Uri
@@ -92,6 +94,7 @@ class MainActivity : Activity() {
 
         findViewById<TextView>(R.id.adb_command).text = adbCommand
         findViewById<Button>(R.id.copy_command).setOnClickListener { copyAdbCommand() }
+        findViewById<Button>(R.id.start_pairing).setOnClickListener { onStartPairing() }
         toggleButton.setOnClickListener { onToggle() }
         findViewById<Button>(R.id.save_hostname).setOnClickListener { onSaveHostname() }
         findViewById<Button>(R.id.add_widget).setOnClickListener { onAddWidget() }
@@ -213,6 +216,46 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Setup without a computer: the pairing service does the work, the user finds the code in Settings. */
+    private fun onStartPairing() {
+        // The pairing code is typed into a notification, so notifications have to be allowed first.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+            return
+        }
+        PairingService.start(this)
+        openDeveloperOptions()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != REQUEST_NOTIFICATIONS) return
+        if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+            onStartPairing()
+        } else {
+            toast(getString(R.string.pairing_needs_notifications))
+        }
+    }
+
+    private fun openDeveloperOptions() {
+        val enabled = Settings.Global.getInt(
+            contentResolver, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0,
+        ) != 0
+        val action = if (enabled) {
+            Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS
+        } else {
+            Settings.ACTION_DEVICE_INFO_SETTINGS
+        }
+        try {
+            startActivity(Intent(action))
+        } catch (e: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
+        }
+        toast(getString(if (enabled) R.string.pairing_hint_wireless else R.string.pairing_hint_developer))
+    }
+
     private fun copyAdbCommand() {
         getSystemService(ClipboardManager::class.java)
             .setPrimaryClip(ClipData.newPlainText("adb", adbCommand))
@@ -247,5 +290,6 @@ class MainActivity : Activity() {
 
     private companion object {
         const val PERMISSION_POLL_MS = 1000L
+        const val REQUEST_NOTIFICATIONS = 1
     }
 }
