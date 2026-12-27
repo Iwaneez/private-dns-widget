@@ -42,7 +42,22 @@ class MainActivity : Activity() {
     private val adbCommand: String
         get() = "adb shell pm grant $packageName android.permission.WRITE_SECURE_SETTINGS"
 
-    private val settingObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {
+    private val handler = Handler(Looper.getMainLooper())
+
+    // Granting the permission over ADB sends no event, so poll for it while the setup card is showing.
+    private val permissionPoll = object : Runnable {
+        override fun run() {
+            if (PrivateDns.canWrite(this@MainActivity)) {
+                VpnWatchService.sync(this@MainActivity)
+                DnsController.notifyChanged(this@MainActivity)
+                render()
+            } else {
+                handler.postDelayed(this, PERMISSION_POLL_MS)
+            }
+        }
+    }
+
+    private val settingObserver = object : ContentObserver(handler) {
         override fun onChange(selfChange: Boolean) {
             render()
             DnsController.notifyChanged(this@MainActivity)
@@ -102,9 +117,11 @@ class MainActivity : Activity() {
         VpnWatchService.sync(this)
         DnsController.notifyChanged(this)
         render()
+        if (!PrivateDns.canWrite(this)) handler.postDelayed(permissionPoll, PERMISSION_POLL_MS)
     }
 
     override fun onPause() {
+        handler.removeCallbacks(permissionPoll)
         contentResolver.unregisterContentObserver(settingObserver)
         super.onPause()
     }
@@ -226,5 +243,9 @@ class MainActivity : Activity() {
 
     private fun toast(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    private companion object {
+        const val PERMISSION_POLL_MS = 1000L
     }
 }

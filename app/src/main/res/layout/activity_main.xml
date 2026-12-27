@@ -126,7 +126,6 @@
         <!-- Custom hostname -->
         <TextView
             style="@style/SectionLabel"
-            android:labelFor="@+id/hostname_input"
             android:text="@string/hostname_label" />
 
         <EditText

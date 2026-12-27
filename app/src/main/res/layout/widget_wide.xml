@@ -40,8 +40,8 @@
             android:id="@+id/widget_subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
+            android:ellipsize="middle"
+            android:singleLine="true"
             android:text="@string/mode_automatic"
             android:textColor="@color/widget_off_subtext"
             android:textSize="12sp" />

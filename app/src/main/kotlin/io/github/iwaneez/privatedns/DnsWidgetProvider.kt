@@ -81,11 +81,13 @@ class DnsWidgetProvider : AppWidgetProvider() {
                     setOnClickPendingIntent(R.id.widget_root, tap)
                 }
 
-            // 1x1 gets the compact layout, anything wider gets icon + hostname.
+            // The launcher picks the closest layout that fits: 1x1 gets icon + short label,
+            // 2x1 stacks icon over the text, three cells and wider put them side by side.
             return RemoteViews(
                 mapOf(
                     SizeF(40f, 40f) to styled(R.layout.widget_small, shortLabel),
-                    SizeF(120f, 40f) to styled(R.layout.widget_wide, subtitle),
+                    SizeF(110f, 80f) to styled(R.layout.widget_medium, subtitle),
+                    SizeF(200f, 40f) to styled(R.layout.widget_wide, subtitle),
                 ),
             )
         }
