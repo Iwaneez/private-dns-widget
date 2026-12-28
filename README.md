@@ -29,9 +29,14 @@ The hostname is taken from what is already set in system settings and can be cha
    2. In *Developer options* open **Wireless debugging** and turn it on. (No Developer
       options yet? *Settings → About phone → Software information*, tap *Build number*
       seven times.)
-   3. Tap **Pair device with pairing code**. Keep that dialog open, pull down the
-      notification shade and type the 6‑digit code into the *Private DNS Switch setup*
-      notification.
+   3. Tap **Pair device with pairing code** and stay on that screen. Android closes the
+      dialog, and cancels the code, as soon as Settings goes to the background.
+   4. Pull down the notification shade, drag the *Private DNS Switch* notification
+      downwards, tap **Enter code** and type the 6‑digit code. (Tapping the notification
+      itself only shows a hint, so that it cannot close the dialog.)
+
+   With the app and Settings side by side in split screen, the code can be typed into the
+   app instead.
 
    The app pairs with the phone's own ADB service, grants itself the permission and tells
    you when it is done. Wireless debugging can be turned off again afterwards.

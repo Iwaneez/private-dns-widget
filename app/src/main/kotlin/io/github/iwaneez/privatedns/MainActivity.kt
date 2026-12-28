@@ -38,6 +38,10 @@ class MainActivity : Activity() {
     private lateinit var statusSubtitle: TextView
     private lateinit var toggleButton: Button
     private lateinit var setupCard: View
+    private lateinit var pairingPanel: View
+    private lateinit var pairingStatus: TextView
+    private lateinit var pairingCodeRow: View
+    private lateinit var pairingCodeInput: EditText
     private lateinit var hostnameInput: EditText
     private lateinit var autoSwitch: Switch
 
@@ -89,12 +93,17 @@ class MainActivity : Activity() {
         statusSubtitle = findViewById(R.id.status_subtitle)
         toggleButton = findViewById(R.id.toggle_button)
         setupCard = findViewById(R.id.setup_card)
+        pairingPanel = findViewById(R.id.pairing_panel)
+        pairingStatus = findViewById(R.id.pairing_status)
+        pairingCodeRow = findViewById(R.id.pairing_code_row)
+        pairingCodeInput = findViewById(R.id.pairing_code_input)
         hostnameInput = findViewById(R.id.hostname_input)
         autoSwitch = findViewById(R.id.auto_switch)
 
         findViewById<TextView>(R.id.adb_command).text = adbCommand
         findViewById<Button>(R.id.copy_command).setOnClickListener { copyAdbCommand() }
         findViewById<Button>(R.id.start_pairing).setOnClickListener { onStartPairing() }
+        findViewById<Button>(R.id.pairing_code_submit).setOnClickListener { onSubmitPairingCode() }
         toggleButton.setOnClickListener { onToggle() }
         findViewById<Button>(R.id.save_hostname).setOnClickListener { onSaveHostname() }
         findViewById<Button>(R.id.add_widget).setOnClickListener { onAddWidget() }
@@ -119,11 +128,13 @@ class MainActivity : Activity() {
         contentResolver.registerContentObserver(PrivateDns.specifierUri, false, settingObserver)
         VpnWatchService.sync(this)
         DnsController.notifyChanged(this)
+        PairingService.listener = { renderPairing() }
         render()
         if (!PrivateDns.canWrite(this)) handler.postDelayed(permissionPoll, PERMISSION_POLL_MS)
     }
 
     override fun onPause() {
+        PairingService.listener = null
         handler.removeCallbacks(permissionPoll)
         contentResolver.unregisterContentObserver(settingObserver)
         super.onPause()
@@ -135,6 +146,7 @@ class MainActivity : Activity() {
         val custom = mode == PrivateDns.Mode.HOSTNAME
 
         setupCard.visibility = if (canWrite) View.GONE else View.VISIBLE
+        renderPairing()
 
         statusCard.setBackgroundResource(if (custom) R.drawable.card_on else R.drawable.card)
         statusIcon.setImageResource(if (custom) R.drawable.ic_shield_on else R.drawable.ic_shield_off)
@@ -216,6 +228,36 @@ class MainActivity : Activity() {
         }
     }
 
+    /** Mirrors the setup notification, so that coming back to the app mid-setup is not a dead end. */
+    private fun renderPairing() {
+        val phase = PairingService.phase
+        val text = when (phase) {
+            null -> PairingService.resultMessage
+            PairingService.Phase.SEARCHING -> getString(R.string.pairing_app_searching)
+            // Anything other than the plain "enter the code" prompt is an error worth repeating here.
+            PairingService.Phase.CODE_NEEDED -> PairingService.statusText
+                ?.takeIf { it != getString(R.string.pairing_enter_code) }
+                ?: getString(R.string.pairing_app_code)
+            PairingService.Phase.DIALOG_CLOSED -> getString(R.string.pairing_dialog_closed)
+            PairingService.Phase.WORKING -> PairingService.statusText
+        }
+        pairingPanel.visibility = if (text == null) View.GONE else View.VISIBLE
+        pairingStatus.text = text
+        val codeNeeded = phase == PairingService.Phase.CODE_NEEDED
+        if (!codeNeeded) pairingCodeInput.text.clear()
+        pairingCodeRow.visibility = if (codeNeeded) View.VISIBLE else View.GONE
+    }
+
+    private fun onSubmitPairingCode() {
+        val code = pairingCodeInput.text.toString().trim()
+        if (!code.matches(Regex("""\d{6}"""))) {
+            pairingCodeInput.error = getString(R.string.pairing_bad_code)
+            return
+        }
+        pairingCodeInput.error = null
+        PairingService.submitCode(this, code)
+    }
+
     /** Setup without a computer: the pairing service does the work, the user finds the code in Settings. */
     private fun onStartPairing() {
         // The pairing code is typed into a notification, so notifications have to be allowed first.
@@ -248,8 +290,13 @@ class MainActivity : Activity() {
         } else {
             Settings.ACTION_DEVICE_INFO_SETTINGS
         }
+        val intent = Intent(action)
+        // In split screen keep this app visible and put Settings into the other half.
+        if (isInMultiWindowMode) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT)
+        }
         try {
-            startActivity(Intent(action))
+            startActivity(intent)
         } catch (e: ActivityNotFoundException) {
             startActivity(Intent(Settings.ACTION_SETTINGS))
         }

@@ -115,6 +115,53 @@
                 android:layout_marginTop="12dp"
                 android:text="@string/start_pairing" />
 
+            <LinearLayout
+                android:id="@+id/pairing_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/code_box"
+                android:orientation="vertical"
+                android:padding="12dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/pairing_status"
+                    style="@style/SetupText" />
+
+                <LinearLayout
+                    android:id="@+id/pairing_code_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:visibility="gone">
+
+                    <EditText
+                        android:id="@+id/pairing_code_input"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:hint="@string/pairing_code_hint"
+                        android:imeOptions="actionDone"
+                        android:importantForAutofill="no"
+                        android:inputType="number"
+                        android:maxLength="6"
+                        android:minHeight="48dp"
+                        android:textColor="@color/notice_text"
+                        android:textColorHint="@color/notice_text" />
+
+                    <Button
+                        android:id="@+id/pairing_code_submit"
+                        style="@style/Button.Secondary"
+                        android:layout_width="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:paddingHorizontal="20dp"
+                        android:text="@string/pairing_submit" />
+                </LinearLayout>
+            </LinearLayout>
+
             <!-- Way 2: from a computer -->
             <TextView
                 style="@style/SetupHeading"
