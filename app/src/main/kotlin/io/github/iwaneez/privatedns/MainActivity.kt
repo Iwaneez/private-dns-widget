@@ -1,5 +1,7 @@
 package io.github.iwaneez.privatedns
 
+import android.appwidget.AppWidgetManager
+import android.content.Intent
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -21,11 +23,22 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         multiWindow = isInMultiWindowMode
+        confirmWidget()
         setContent {
             AppTheme {
                 App(viewModel = viewModel, multiWindow = multiWindow)
             }
         }
+    }
+
+    /**
+     * The launcher opens the app as the widget's settings screen (hold the widget, then "Settings").
+     * Nothing has to be chosen, so the widget is confirmed straight away.
+     */
+    private fun confirmWidget() {
+        if (intent?.action != AppWidgetManager.ACTION_APPWIDGET_CONFIGURE) return
+        val id = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id))
     }
 
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: Configuration) {

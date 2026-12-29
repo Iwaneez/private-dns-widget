@@ -24,8 +24,8 @@ android {
         // Deliberately one behind the compile SDK: the on-device setup talks to the phone's own
         // ADB service, and Android 17's rules for that have not been tried on a real device yet.
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.2.1"
 
         ndk {
             // Conscrypt ships native code; keep phones plus x86_64 for emulators.

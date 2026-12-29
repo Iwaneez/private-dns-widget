@@ -10,7 +10,7 @@ no Modes and Routines action for the setting.
 
 ## What you get
 
-- **Home screen widget** – shows the current mode, tap to switch. Resizable down to 1×1.
+- **Home screen widget** – shows the current mode, tap to switch. Resizable down to 1×1. Hold it and pick *Settings* to open the app.
 - **Quick Settings button** – same switch in the quick panel; lit while the custom DNS is on.
 - **Automatic switching with VPN** – while any VPN is connected Private DNS is set to
   Automatic; when the last VPN disconnects the custom hostname is restored.

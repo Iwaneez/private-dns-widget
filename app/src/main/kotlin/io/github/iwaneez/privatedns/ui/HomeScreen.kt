@@ -29,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -45,6 +46,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -142,13 +144,16 @@ fun HomeScreen(ui: UiState, viewModel: MainViewModel, snackbar: SnackbarHostStat
 private fun StatusCard(ui: UiState, onToggle: () -> Unit) {
     val custom = ui.mode == PrivateDns.Mode.HOSTNAME
     val colors = MaterialTheme.colorScheme
+    // "On" looks the same here as on the widget: white on green.
+    val onBackground = colorResource(R.color.widget_on_bg)
+    val onContent = colorResource(R.color.widget_on_text)
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (custom) colors.primaryContainer else colors.surfaceContainerHighest,
-            contentColor = if (custom) colors.onPrimaryContainer else colors.onSurface,
+            containerColor = if (custom) onBackground else colors.surfaceContainerHighest,
+            contentColor = if (custom) onContent else colors.onSurface,
         ),
     ) {
         Row(
@@ -179,7 +184,15 @@ private fun StatusCard(ui: UiState, onToggle: () -> Unit) {
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            Switch(checked = custom, onCheckedChange = null)
+            Switch(
+                checked = custom,
+                onCheckedChange = null,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = onBackground,
+                    checkedTrackColor = onContent,
+                    checkedBorderColor = onContent,
+                ),
+            )
         }
     }
 }
