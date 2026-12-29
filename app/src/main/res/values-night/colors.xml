@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="card">#202622</color>
-    <color name="notice_bg">#3B2F14</color>
-    <color name="notice_code_bg">#2A210C</color>
-    <color name="notice_text">#FFE2A3</color>
+    <color name="window_background">@android:color/system_neutral1_900</color>
 
-    <color name="button_secondary_bg">#2C332F</color>
-    <color name="button_secondary_text">#E6EAE7</color>
-
-    <color name="widget_off_bg">#262B28</color>
-    <color name="widget_off_text">#E6EAE7</color>
-    <color name="widget_off_subtext">#A7B1AB</color>
+    <color name="widget_on_bg">@android:color/system_accent1_200</color>
+    <color name="widget_on_text">@android:color/system_accent1_800</color>
+    <color name="widget_on_subtext">@android:color/system_accent1_700</color>
+    <color name="widget_off_bg">@android:color/system_neutral1_800</color>
+    <color name="widget_off_text">@android:color/system_neutral1_50</color>
+    <color name="widget_off_subtext">@android:color/system_neutral2_200</color>
 </resources>

@@ -10,18 +10,9 @@
     <string name="status_automatic">Private DNS: Automatic</string>
     <string name="status_off">Private DNS: Off</string>
     <string name="status_custom_inactive">Custom DNS is not in use</string>
-    <string name="action_to_automatic">Switch to Automatic</string>
-    <string name="action_to_custom">Turn custom DNS on</string>
-    <string name="setup_title">One-time setup needed</string>
-    <string name="setup_text">Android only lets an app change Private DNS after you allow it once. Pick whichever way is easier.</string>
-    <string name="setup_phone_title">On this phone</string>
-    <string name="setup_phone_steps">1. Connect to Wi‑Fi and tap the button below.\n2. In Developer options open Wireless debugging and turn it on.\n3. Tap “Pair device with pairing code” and stay on that screen – leaving it cancels the code.\n4. Pull down the notifications, drag the one from this app downwards, tap “Enter code” and type the 6‑digit code.\n\nNo Developer options yet? Go to Settings → About phone → Software information and tap Build number 7 times.\n\nTip: with this app and Settings side by side in split screen you can type the code right here instead.</string>
-    <string name="start_pairing">Start setup on this phone</string>
-    <string name="setup_computer_title">Or from a computer</string>
+    <string name="setup_title">One-time setup</string>
+    <string name="setup_text">Android lets an app change Private DNS only after it has been given a permission that can be granted through debugging alone. The app can grant it to itself: you switch on Wireless debugging and type in a pairing code.\n\nKeep Settings open while you do. The code is only valid for as long as Settings stays on screen.</string>
     <string name="setup_computer_text">Enable USB debugging on the phone, connect it and run:</string>
-    <string name="pairing_needs_notifications">Allow notifications – the pairing code is typed into a notification.</string>
-    <string name="pairing_hint_wireless">Open Wireless debugging, turn it on and tap “Pair device with pairing code”.</string>
-    <string name="pairing_hint_developer">Open Software information and tap Build number 7 times, then come back and tap the button again.</string>
     <string name="channel_setup_name">One-time setup</string>
     <string name="pairing_title">Private DNS Switch setup</string>
     <string name="pairing_searching">In Developer options → Wireless debugging tap “Pair device with pairing code”. Keep that dialog open.</string>
@@ -31,23 +22,17 @@
     <string name="pairing_bad_code">That is not a 6‑digit code. Try again.</string>
     <string name="pairing_working">Pairing…</string>
     <string name="pairing_no_dialog">Pairing dialog not found. Keep “Pair device with pairing code” open, or enter the code followed by the port shown there (e.g. 123456 37215).</string>
-    <string name="pairing_failed">Pairing failed. Check the code, and make sure the code dialog is still open.</string>
+    <string name="pairing_failed">Pairing failed. Open “Pair device with pairing code” again and type the new code.</string>
     <string name="pairing_granting">Paired. Granting the permission…</string>
-    <string name="pairing_grant_failed">Paired, but the permission could not be granted. Turn Wireless debugging off and on, then start the setup in the app again.</string>
-    <string name="pairing_done">Done. Private DNS Switch is ready, and you can turn Wireless debugging off again.</string>
+    <string name="pairing_grant_failed">Paired, but the permission could not be granted. Turn Wireless debugging off and on, then start the setup again.</string>
+    <string name="pairing_done">Done. Private DNS Switch is ready; you can turn Wireless debugging off again.</string>
     <string name="pairing_title_code">Drag down to enter the pairing code</string>
     <string name="pairing_tap_hint">Stay on this screen. Drag the notification downwards and tap “Enter code”.</string>
-    <string name="pairing_dialog_closed">The code dialog closed because Settings went to the background, so that code no longer works. Open “Pair device with pairing code” again and stay there – the code goes into the notification from this app.</string>
-    <string name="pairing_app_searching">Setup is running. In Developer options → Wireless debugging tap “Pair device with pairing code” and stay there. The code goes into the notification from this app: drag it downwards and tap “Enter code”.</string>
-    <string name="pairing_app_code">The code dialog is open. Type the 6‑digit code:</string>
-    <string name="pairing_submit">Pair</string>
-    <string name="pairing_timed_out">Setup timed out. Start it again from the app.</string>
-    <string name="copy_command">Copy command</string>
-    <string name="copied">Copied</string>
+    <string name="pairing_dialog_closed">The code window closed because Settings left the screen, so that code is no longer valid. Open “Pair device with pairing code” again and keep Settings visible.</string>
+    <string name="pairing_timed_out">The setup timed out. Start it again.</string>
+    <string name="copy_command">Copy</string>
 
-    <string name="hostname_label">Custom DNS hostname</string>
-    <string name="hostname_hint" translatable="false">dns.adguard-dns.com</string>
-    <string name="save_hostname">Save hostname</string>
+    <string name="hostname_label">Hostname</string>
     <string name="hostname_saved">Hostname saved</string>
 
     <string name="auto_label">VPN</string>
@@ -79,4 +64,26 @@
     <string name="channel_auto_name">Automatic switching</string>
     <string name="notification_auto_title">Watching for VPN</string>
     <string name="notification_auto_text">Private DNS switches to Automatic while a VPN is on.</string>
+
+    <string name="setup_start">Start</string>
+    <string name="setup_computer">Set up from a computer</string>
+    <string name="close">Close</string>
+    <string name="step_done">Done</string>
+    <string name="step_developer">Developer options</string>
+    <string name="step_developer_text">In About phone › Software information, tap Build number 7 times.</string>
+    <string name="step_wireless">Wireless debugging</string>
+    <string name="step_wireless_text">Switch it on in Developer options.</string>
+    <string name="step_wireless_no_wifi">Connect to Wi‑Fi first; Wireless debugging needs it.</string>
+    <string name="step_code">Pairing code</string>
+    <string name="step_code_text">Open Wireless debugging and tap “Pair device with pairing code”.</string>
+    <string name="step_code_enter">Type the 6‑digit code shown in Settings. It stays valid while the keyboard covers it.</string>
+    <string name="setup_open_developer">Open Developer options</string>
+    <string name="setup_open_about">Open About phone</string>
+    <string name="setup_notification_alternative">The code goes into this app’s notification: drag it down and tap “Enter code”. With the app and Settings side by side in split screen, it can be typed here instead.</string>
+    <string name="setup_problem_closed">The code window closed because Settings left the screen, so that code is no longer valid. Open it again and keep Settings visible.</string>
+    <string name="pairing_done_wireless_off">Done. Private DNS Switch is ready and Wireless debugging is off again.</string>
+    <string name="hostname_section">Custom DNS</string>
+    <string name="hostname_help">The DNS-over-TLS hostname of your provider, for example your AdGuard DNS address.</string>
+    <string name="save">Save</string>
+    <string name="version">Version %1$s</string>
 </resources>

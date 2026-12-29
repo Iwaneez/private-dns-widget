@@ -24,22 +24,20 @@ The hostname is taken from what is already set in system settings and can be cha
    in a normal dialog, so it has to be granted once through ADB. The app can do that itself,
    on the phone, with no computer and no second app:
 
-   1. Connect to Wi‑Fi, open the app and tap **Start setup on this phone**. Allow
-      notifications when asked.
-   2. In *Developer options* open **Wireless debugging** and turn it on. (No Developer
-      options yet? *Settings → About phone → Software information*, tap *Build number*
-      seven times.)
-   3. Tap **Pair device with pairing code** and stay on that screen. Android closes the
-      dialog, and cancels the code, as soon as Settings goes to the background.
-   4. Pull down the notification shade, drag the *Private DNS Switch* notification
-      downwards, tap **Enter code** and type the 6‑digit code. (Tapping the notification
-      itself only shows a hint, so that it cannot close the dialog.)
+   1. Connect to Wi‑Fi, open the app and tap **Start**. The app opens the right Settings
+      page and shows which step is next; the steps tick themselves off.
+   2. Turn on *Developer options* (*About phone → Software information*, tap *Build
+      number* seven times) and, inside them, **Wireless debugging**.
+   3. In *Wireless debugging* tap **Pair device with pairing code** and keep Settings on
+      screen. Android closes that dialog, and cancels the code, as soon as Settings leaves
+      the screen.
+   4. Enter the 6‑digit code: drag the *Private DNS Switch* notification downwards and tap
+      **Enter code**. With the app and Settings side by side in split screen, the app
+      shows a field for it instead.
 
-   With the app and Settings side by side in split screen, the code can be typed into the
-   app instead.
-
-   The app pairs with the phone's own ADB service, grants itself the permission and tells
-   you when it is done. Wireless debugging can be turned off again afterwards.
+   The app pairs with the phone's own ADB service and grants itself the permission. The
+   setup screen then disappears for good, and Wireless debugging is switched off again if
+   it was off before.
 
    Prefer a computer? Enable *USB debugging*, connect the phone and run:
 
@@ -75,7 +73,7 @@ in the app's private storage.
 - `WRITE_SECURE_SETTINGS` – to change Private DNS (granted during setup, see above).
 - `INTERNET` – only to talk to the ADB service on the phone itself during setup. The app
   never contacts any server and collects nothing.
-- `POST_NOTIFICATIONS` – for the setup notification you type the pairing code into. It also
+- `POST_NOTIFICATIONS` – for the setup notification the pairing code can be typed into. It also
   makes the silent "watching for VPN" notification visible; you can turn that category off
   in the app's notification settings.
 - `FOREGROUND_SERVICE` / `RECEIVE_BOOT_COMPLETED` – to keep watching for VPN connections.
@@ -83,10 +81,11 @@ in the app's private storage.
 ## Build
 
 ```sh
-./gradlew assembleRelease
+./gradlew testDebugUnitTest lintRelease assembleRelease
 ```
 
-Requires JDK 17+ and the Android SDK (platform 36). One dependency is fetched from JitPack. The APK is signed with the debug key
+Requires JDK 17+ and the Android SDK (platform 37). The app is written in Kotlin with
+Jetpack Compose and Material 3. One dependency is fetched from JitPack. The APK is signed with the debug key
 unless a release key is provided via `signing/release.keystore` (git-ignored) plus the
 `SIGNING_STORE_PASSWORD`, `SIGNING_KEY_ALIAS` and `SIGNING_KEY_PASSWORD` environment
 variables. The GitHub Actions workflow reads the same values from repository secrets

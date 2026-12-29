@@ -10,18 +10,9 @@
     <string name="status_automatic">Private DNS: Automaticky</string>
     <string name="status_off">Private DNS: Vypnuté</string>
     <string name="status_custom_inactive">Vlastné DNS sa nepoužíva</string>
-    <string name="action_to_automatic">Prepnúť na Automaticky</string>
-    <string name="action_to_custom">Zapnúť vlastné DNS</string>
-    <string name="setup_title">Treba jednorazové nastavenie</string>
-    <string name="setup_text">Android dovolí appke meniť Private DNS až po tom, čo jej to raz povolíš. Vyber si spôsob, ktorý je pre teba jednoduchší.</string>
-    <string name="setup_phone_title">Priamo v telefóne</string>
-    <string name="setup_phone_steps">1. Pripoj sa na Wi‑Fi a ťukni na tlačidlo nižšie.\n2. V Možnostiach pre vývojárov otvor Bezdrôtové ladenie a zapni ho.\n3. Ťukni na „Spárovať zariadenie pomocou párovacieho kódu“ a ostaň na tej obrazovke – keď z nej odídeš, kód prestane platiť.\n4. Stiahni lištu upozornení, upozornenie od tejto appky potiahni nadol, ťukni na „Zadať kód“ a napíš 6‑miestny kód.\n\nNemáš ešte Možnosti pre vývojárov? Choď do Nastavenia → Informácie o telefóne → Informácie o softvéri a 7× ťukni na Číslo zostavy.\n\nTip: ak máš túto appku a Nastavenia vedľa seba v rozdelenej obrazovke, kód môžeš napísať priamo sem.</string>
-    <string name="start_pairing">Spustiť nastavenie v telefóne</string>
-    <string name="setup_computer_title">Alebo z počítača</string>
+    <string name="setup_title">Jednorazové nastavenie</string>
+    <string name="setup_text">Android dovolí appke meniť Private DNS až s povolením, ktoré sa dá udeliť iba cez ladenie. Appka si ho vie udeliť sama: zapneš Bezdrôtové ladenie a opíšeš párovací kód.\n\nNastavenia pri tom nezatváraj. Kód platí len dovtedy, kým sú na obrazovke.</string>
     <string name="setup_computer_text">Zapni v telefóne ladenie cez USB, pripoj ho a spusti:</string>
-    <string name="pairing_needs_notifications">Povoľ upozornenia – párovací kód sa píše do upozornenia.</string>
-    <string name="pairing_hint_wireless">Otvor Bezdrôtové ladenie, zapni ho a ťukni na „Spárovať zariadenie pomocou párovacieho kódu“.</string>
-    <string name="pairing_hint_developer">Otvor Informácie o softvéri a 7× ťukni na Číslo zostavy, potom sa vráť a ťukni na tlačidlo znova.</string>
     <string name="channel_setup_name">Jednorazové nastavenie</string>
     <string name="pairing_title">Nastavenie Prepínača Private DNS</string>
     <string name="pairing_searching">V Možnosti pre vývojárov → Bezdrôtové ladenie ťukni na „Spárovať zariadenie pomocou párovacieho kódu“. Okno nechaj otvorené.</string>
@@ -31,22 +22,17 @@
     <string name="pairing_bad_code">Toto nie je 6‑miestny kód. Skús to znova.</string>
     <string name="pairing_working">Párujem…</string>
     <string name="pairing_no_dialog">Párovacie okno sa nenašlo. Nechaj otvorené „Spárovať zariadenie pomocou párovacieho kódu“, alebo zadaj kód a za ním port, ktorý tam vidíš (napr. 123456 37215).</string>
-    <string name="pairing_failed">Párovanie zlyhalo. Skontroluj kód a či je okno s kódom stále otvorené.</string>
+    <string name="pairing_failed">Párovanie zlyhalo. Otvor znova „Spárovať zariadenie pomocou párovacieho kódu“ a opíš nový kód.</string>
     <string name="pairing_granting">Spárované. Udeľujem povolenie…</string>
-    <string name="pairing_grant_failed">Spárované, ale povolenie sa nepodarilo udeliť. Vypni a zapni Bezdrôtové ladenie a spusti nastavenie v appke znova.</string>
+    <string name="pairing_grant_failed">Spárované, ale povolenie sa nepodarilo udeliť. Vypni a zapni Bezdrôtové ladenie a spusti nastavenie znova.</string>
     <string name="pairing_done">Hotovo. Prepínač Private DNS je pripravený a Bezdrôtové ladenie môžeš zase vypnúť.</string>
     <string name="pairing_title_code">Potiahni nadol a zadaj párovací kód</string>
     <string name="pairing_tap_hint">Ostaň na tejto obrazovke. Upozornenie potiahni nadol a ťukni na „Zadať kód“.</string>
-    <string name="pairing_dialog_closed">Okno s kódom sa zavrelo, lebo Nastavenia prešli do pozadia, takže ten kód už neplatí. Otvor znova „Spárovať zariadenie pomocou párovacieho kódu“ a ostaň tam – kód sa zadáva do upozornenia od tejto appky.</string>
-    <string name="pairing_app_searching">Nastavenie beží. V Možnostiach pre vývojárov → Bezdrôtové ladenie ťukni na „Spárovať zariadenie pomocou párovacieho kódu“ a ostaň tam. Kód sa zadáva do upozornenia od tejto appky: potiahni ho nadol a ťukni na „Zadať kód“.</string>
-    <string name="pairing_app_code">Okno s kódom je otvorené. Napíš 6‑miestny kód:</string>
-    <string name="pairing_submit">Spárovať</string>
-    <string name="pairing_timed_out">Čas na nastavenie vypršal. Spusti ho v appke znova.</string>
-    <string name="copy_command">Kopírovať príkaz</string>
-    <string name="copied">Skopírované</string>
+    <string name="pairing_dialog_closed">Okno s kódom sa zavrelo, lebo Nastavenia zmizli z obrazovky, takže ten kód už neplatí. Otvor znova „Spárovať zariadenie pomocou párovacieho kódu“ a nechaj Nastavenia viditeľné.</string>
+    <string name="pairing_timed_out">Čas na nastavenie vypršal. Spusti ho znova.</string>
+    <string name="copy_command">Kopírovať</string>
 
-    <string name="hostname_label">Hostname vlastného DNS</string>
-    <string name="save_hostname">Uložiť hostname</string>
+    <string name="hostname_label">Hostname</string>
     <string name="hostname_saved">Hostname uložený</string>
 
     <string name="auto_label">VPN</string>
@@ -75,4 +61,26 @@
     <string name="channel_auto_name">Automatické prepínanie</string>
     <string name="notification_auto_title">Sledujem VPN</string>
     <string name="notification_auto_text">Počas zapnutej VPN je Private DNS na Automaticky.</string>
+
+    <string name="setup_start">Začať</string>
+    <string name="setup_computer">Nastaviť z počítača</string>
+    <string name="close">Zavrieť</string>
+    <string name="step_done">Hotovo</string>
+    <string name="step_developer">Možnosti pre vývojárov</string>
+    <string name="step_developer_text">V Informácie o telefóne › Informácie o softvéri ťukni 7× na Číslo zostavy.</string>
+    <string name="step_wireless">Bezdrôtové ladenie</string>
+    <string name="step_wireless_text">Zapni ho v Možnostiach pre vývojárov.</string>
+    <string name="step_wireless_no_wifi">Najprv sa pripoj na Wi‑Fi, Bezdrôtové ladenie ju potrebuje.</string>
+    <string name="step_code">Párovací kód</string>
+    <string name="step_code_text">Otvor Bezdrôtové ladenie a ťukni na „Spárovať zariadenie pomocou párovacieho kódu“.</string>
+    <string name="step_code_enter">Opíš 6‑miestny kód z Nastavení. Platí ďalej, aj keď ho prekryje klávesnica.</string>
+    <string name="setup_open_developer">Otvoriť Možnosti pre vývojárov</string>
+    <string name="setup_open_about">Otvoriť Informácie o telefóne</string>
+    <string name="setup_notification_alternative">Kód sa zadáva do upozornenia od tejto appky: potiahni ho nadol a ťukni na „Zadať kód“. Ak máš appku a Nastavenia vedľa seba v rozdelenej obrazovke, dá sa napísať priamo sem.</string>
+    <string name="setup_problem_closed">Okno s kódom sa zavrelo, lebo Nastavenia zmizli z obrazovky, takže ten kód už neplatí. Otvor ho znova a nechaj Nastavenia viditeľné.</string>
+    <string name="pairing_done_wireless_off">Hotovo. Prepínač Private DNS je pripravený a Bezdrôtové ladenie je zase vypnuté.</string>
+    <string name="hostname_section">Vlastné DNS</string>
+    <string name="hostname_help">Hostname DNS‑over‑TLS tvojho poskytovateľa, napríklad tvoja adresa AdGuard DNS.</string>
+    <string name="save">Uložiť</string>
+    <string name="version">Verzia %1$s</string>
 </resources>

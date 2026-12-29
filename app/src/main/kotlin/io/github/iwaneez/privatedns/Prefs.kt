@@ -2,6 +2,7 @@ package io.github.iwaneez.privatedns
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 object Prefs {
     private const val KEY_HOSTNAME = "hostname"
@@ -14,12 +15,12 @@ object Prefs {
         prefs(context).getString(KEY_HOSTNAME, null)?.takeIf { it.isNotEmpty() }
 
     fun setHostname(context: Context, hostname: String) {
-        prefs(context).edit().putString(KEY_HOSTNAME, hostname).apply()
+        prefs(context).edit { putString(KEY_HOSTNAME, hostname) }
     }
 
     fun autoVpn(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTO_VPN, false)
 
     fun setAutoVpn(context: Context, enabled: Boolean) {
-        prefs(context).edit().putBoolean(KEY_AUTO_VPN, enabled).apply()
+        prefs(context).edit { putBoolean(KEY_AUTO_VPN, enabled) }
     }
 }
