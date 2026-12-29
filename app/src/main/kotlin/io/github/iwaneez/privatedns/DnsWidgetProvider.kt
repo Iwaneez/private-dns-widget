@@ -54,29 +54,19 @@ class DnsWidgetProvider : AppWidgetProvider() {
                 )
             }
 
+            val colors = StateColors.of(dynamic = Prefs.dynamicColors(context), on = custom)
+
             fun styled(layout: Int, text: String): RemoteViews =
                 RemoteViews(context.packageName, layout).apply {
-                    setInt(
-                        R.id.widget_root, "setBackgroundResource",
-                        if (custom) R.drawable.widget_bg_on else R.drawable.widget_bg_off,
-                    )
+                    setInt(R.id.widget_root, "setBackgroundResource", colors.widgetBackground)
                     setImageViewResource(
                         R.id.widget_icon,
                         if (custom) R.drawable.ic_shield_on else R.drawable.ic_shield_off,
                     )
                     // Colour resources (not resolved colours) so the launcher re-resolves them for dark mode.
-                    setColorStateList(
-                        R.id.widget_icon, "setImageTintList",
-                        if (custom) R.color.widget_on_text else R.color.widget_off_text,
-                    )
-                    setColor(
-                        R.id.widget_title, "setTextColor",
-                        if (custom) R.color.widget_on_text else R.color.widget_off_text,
-                    )
-                    setColor(
-                        R.id.widget_subtitle, "setTextColor",
-                        if (custom) R.color.widget_on_subtext else R.color.widget_off_subtext,
-                    )
+                    setColorStateList(R.id.widget_icon, "setImageTintList", colors.text)
+                    setColor(R.id.widget_title, "setTextColor", colors.text)
+                    setColor(R.id.widget_subtitle, "setTextColor", colors.subtext)
                     setTextViewText(R.id.widget_subtitle, text)
                     setOnClickPendingIntent(R.id.widget_root, tap)
                 }

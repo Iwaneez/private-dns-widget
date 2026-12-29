@@ -34,8 +34,8 @@ object Setup {
     val state: StateFlow<SetupState> = mutableState.asStateFlow()
 
     /**
-     * True while the app's own screen is on display. It can then take the pairing code itself,
-     * so the setup notification has no reason to interrupt.
+     * True while the app's own screen is on display. It shows the same guidance as the setup
+     * notification, which then has no reason to interrupt.
      */
     @Volatile
     var appVisible = false
@@ -45,29 +45,54 @@ object Setup {
     fun clearOutcome() = update { it.copy(outcome = null) }
 }
 
-/** The steps the user goes through in system settings, in order. */
-enum class SetupStep { DEVELOPER_OPTIONS, WIRELESS_DEBUGGING, PAIRING_CODE }
+/** The one thing the user has to do next in system settings. */
+enum class SetupStep {
+    CONNECT_WIFI,
+    DEVELOPER_OPTIONS,
+    WIRELESS_DEBUGGING,
+
+    /** Wireless debugging is on; its pairing dialog is not open yet. */
+    OPEN_PAIRING,
+
+    /** The phone does not say whether Wireless debugging is on, so both of the above at once. */
+    WIRELESS_AND_PAIRING,
+    ENTER_CODE,
+}
 
 /**
- * The step that is up next. [wirelessDebugging] is null on devices that do not let apps read
- * that setting; an open pairing dialog proves it is on either way.
+ * What is left to do, skipping everything that is already in place. [wirelessDebugging] is null
+ * on devices that do not let apps read that setting; an open pairing dialog proves it is on.
  */
-fun currentSetupStep(developerOptions: Boolean, wirelessDebugging: Boolean?, pairingDialogOpen: Boolean): SetupStep =
-    when {
-        pairingDialogOpen -> SetupStep.PAIRING_CODE
-        !developerOptions -> SetupStep.DEVELOPER_OPTIONS
-        wirelessDebugging == true -> SetupStep.PAIRING_CODE
-        else -> SetupStep.WIRELESS_DEBUGGING
-    }
+fun nextSetupStep(
+    developerOptions: Boolean,
+    wirelessDebugging: Boolean?,
+    onWifi: Boolean,
+    pairingDialogOpen: Boolean,
+): SetupStep = when {
+    pairingDialogOpen -> SetupStep.ENTER_CODE
+    !developerOptions -> SetupStep.DEVELOPER_OPTIONS
+    wirelessDebugging == true -> SetupStep.OPEN_PAIRING
+    // Wireless debugging cannot be switched on without Wi-Fi.
+    !onWifi -> SetupStep.CONNECT_WIFI
+    wirelessDebugging == null -> SetupStep.WIRELESS_AND_PAIRING
+    else -> SetupStep.WIRELESS_DEBUGGING
+}
 
-/** A pairing code as typed by the user, optionally followed by the pairing port. */
+/** A pairing code as typed or pasted by the user, optionally followed by the pairing port. */
 data class PairingCode(val code: String, val port: Int?) {
     companion object {
+        private const val CODE_LENGTH = 6
         private val PATTERN = Regex("""(\d{6})(?:\D+(\d{2,5}))?""")
 
         /** "123456", or "123456 37215" for phones where the port is not discovered automatically. */
         fun parse(text: String?): PairingCode? {
-            val match = PATTERN.matchEntire(text?.trim().orEmpty()) ?: return null
+            val input = text?.trim().orEmpty()
+            val match = PATTERN.matchEntire(input)
+            if (match == null) {
+                // A pasted code may come grouped, e.g. "123 456".
+                val digits = input.filterNot { it.isWhitespace() || it == '-' }
+                return if (digits.length == CODE_LENGTH && digits.all(Char::isDigit)) PairingCode(digits, null) else null
+            }
             val port = match.groupValues[2].toIntOrNull()
             if (port != null && port !in 1..65535) return null
             return PairingCode(match.groupValues[1], port)

@@ -9,6 +9,9 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.database.ContentObserver
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -23,11 +26,13 @@ import java.util.concurrent.Executors
  * One-time setup without a computer: pairs with the phone's own Wireless debugging and uses
  * that ADB connection to grant this app WRITE_SECURE_SETTINGS.
  *
+ * All of it happens in system settings, so the service's notification is the guide: it always
+ * names the one thing to do next and follows along as the settings change.
+ *
  * The pairing code is only valid while the system's pairing dialog is on screen, and Settings
- * closes that dialog as soon as it leaves the screen. So the code has to be entered while
- * Settings stays visible: in the app when it is shown next to Settings in split screen, or
- * else as a reply in this service's notification. For the same reason tapping the
- * notification must never open anything.
+ * closes that dialog as soon as anything else comes to the front. So the code is entered as a
+ * reply in the notification, the one place that leaves Settings where it is. For the same
+ * reason tapping the notification must not open anything while that dialog is showing.
  */
 class PairingService : Service() {
 
@@ -37,14 +42,26 @@ class PairingService : Service() {
 
     @Volatile private var pairingHost: String? = null
     @Volatile private var pairingPort = -1
-    private var busy = false
+    @Volatile private var busy = false
     private var dialogSeen = false
     private var attemptFailed = false
-    private var finished = false
+    @Volatile private var finished = false
     private var wirelessWasOff = false
+    private var shownStep: SetupStep? = null
     private lateinit var current: Notification
 
     private val giveUp = Runnable { finish(SetupState.Outcome.TIMED_OUT) }
+
+    private val deviceChanged = Runnable { onDeviceChanged() }
+
+    private val settingObserver = object : ContentObserver(main) {
+        override fun onChange(selfChange: Boolean) = onDeviceChanging()
+    }
+
+    private val wifiCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) = onDeviceChanging()
+        override fun onLost(network: Network) = onDeviceChanging()
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -53,7 +70,12 @@ class PairingService : Service() {
                 CHANNEL_ID, getString(R.string.channel_setup_name), NotificationManager.IMPORTANCE_HIGH,
             ),
         )
-        current = progress(SetupState.Stage.WAITING, getString(R.string.pairing_searching), alert = false)
+        current = progress(SetupState.Stage.WAITING, null, null, alert = false)
+        listOf(DeviceState.developerOptionsUri, DeviceState.wirelessDebuggingUri).forEach {
+            contentResolver.registerContentObserver(it, false, settingObserver)
+        }
+        getSystemService(ConnectivityManager::class.java)
+            .registerNetworkCallback(DeviceState.wifiRequest, wifiCallback)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -66,10 +88,7 @@ class PairingService : Service() {
         }
         when (action) {
             ACTION_START -> Unit
-            ACTION_REPLY -> onCode(
-                RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY_CODE)?.toString()
-                    ?: intent.getStringExtra(EXTRA_CODE),
-            )
+            ACTION_REPLY -> onCode(RemoteInput.getResultsFromIntent(intent)?.getCharSequence(KEY_CODE)?.toString())
             ACTION_HINT -> showHint()
             ACTION_CANCEL -> finish(null)
             else -> if (pairingMdns == null) finish(null)
@@ -90,12 +109,48 @@ class PairingService : Service() {
             main.post { onPairingPort(host?.hostAddress, port) }
         }.also { it.start() }
 
-        // Already paired earlier (e.g. after reinstalling)? Then no code is needed at all.
+        if (!wirelessWasOff) grantIfAlreadyPaired()
+    }
+
+    /** Paired on an earlier occasion? Then Wireless debugging being on is enough, with no code at all. */
+    private fun grantIfAlreadyPaired() {
         worker.execute {
-            val result = LocalAdb.get(this).grantSecureSettings(this)
-            Log.i(TAG, "Initial grant attempt: $result")
-            if (result == LocalAdb.GrantResult.GRANTED) main.post { finishGranted() }
+            for (attempt in 1..SILENT_GRANT_ATTEMPTS) {
+                if (finished || busy) return@execute
+                val result = LocalAdb.get(this).grantSecureSettings(this)
+                Log.i(TAG, "Grant attempt without pairing: $result")
+                if (result == LocalAdb.GrantResult.GRANTED) main.post { finishGranted() }
+                // Right after Wireless debugging is switched on, its service may not be up yet.
+                if (result != LocalAdb.GrantResult.NOT_FOUND) return@execute
+            }
         }
+    }
+
+    private fun step(): SetupStep = nextSetupStep(
+        developerOptions = DeviceState.developerOptions(this),
+        wirelessDebugging = DeviceState.wirelessDebugging(this),
+        onWifi = DeviceState.onWifi(this),
+        pairingDialogOpen = pairingPort > 0,
+    )
+
+    /**
+     * Something the guidance depends on is changing. Settings flip back and forth while the
+     * system asks for a confirmation, so the notification waits for them to settle.
+     * May be called from any thread.
+     */
+    private fun onDeviceChanging() {
+        main.removeCallbacks(deviceChanged)
+        main.postDelayed(deviceChanged, SETTLE_MS)
+    }
+
+    /** The user got something done in Settings (or undid it): move the guidance along. */
+    private fun onDeviceChanged() {
+        if (finished || busy || pairingMdns == null) return
+        if (Setup.state.value.stage != SetupState.Stage.WAITING) return
+        val step = step()
+        if (step == shownStep) return
+        show(SetupState.Stage.WAITING, alert = true)
+        if (step == SetupStep.OPEN_PAIRING) grantIfAlreadyPaired()
     }
 
     private fun onPairingPort(host: String?, port: Int) {
@@ -105,29 +160,28 @@ class PairingService : Service() {
             pairingPort = port
             dialogSeen = true
             attemptFailed = false
-            if (!busy) show(SetupState.Stage.CODE, null, R.string.pairing_enter_code, alert = true)
+            if (!busy) show(SetupState.Stage.CODE, alert = true)
         } else {
             pairingPort = -1
             if (busy) return
             if (attemptFailed) {
                 // The system closes its dialog after a wrong code; keep saying that the code was wrong.
-                show(SetupState.Stage.WAITING, SetupState.Problem.PAIRING_FAILED, R.string.pairing_failed)
+                show(SetupState.Stage.WAITING, SetupState.Problem.PAIRING_FAILED)
             } else if (dialogSeen) {
                 // Losing the dialog after it was found means Settings left the screen with the code unused.
-                show(SetupState.Stage.WAITING, SetupState.Problem.DIALOG_CLOSED, R.string.pairing_dialog_closed)
+                show(SetupState.Stage.WAITING, SetupState.Problem.DIALOG_CLOSED)
             } else {
-                show(SetupState.Stage.WAITING, null, R.string.pairing_searching)
+                show(SetupState.Stage.WAITING)
             }
         }
     }
 
-    /** A tap on the notification itself: explain what to do instead of leaving Settings. */
+    /** A tap on the notification while the code is awaited: say what to do instead of leaving Settings. */
     private fun showHint() {
         if (finished) return
         val hint = when (Setup.state.value.stage) {
-            SetupState.Stage.CODE -> R.string.pairing_tap_hint
             SetupState.Stage.WORKING -> R.string.pairing_working
-            SetupState.Stage.WAITING -> R.string.pairing_searching
+            else -> R.string.pairing_tap_hint
         }
         Toast.makeText(this, hint, Toast.LENGTH_LONG).show()
     }
@@ -137,16 +191,18 @@ class PairingService : Service() {
         Log.i(TAG, "Code received")
         val typed = PairingCode.parse(text)
         if (typed == null) {
-            show(SetupState.Stage.CODE, SetupState.Problem.NOT_A_CODE, R.string.pairing_bad_code)
+            show(SetupState.Stage.CODE, SetupState.Problem.NOT_A_CODE, alert = true)
             return
         }
 
         busy = true
-        show(SetupState.Stage.WORKING, null, R.string.pairing_working)
+        show(SetupState.Stage.WORKING)
         worker.execute {
             val port = typed.port ?: pairingPort
             if (port <= 0) {
-                main.post { retry(SetupState.Stage.WAITING, SetupState.Problem.DIALOG_CLOSED, R.string.pairing_no_dialog) }
+                main.post {
+                    retry(SetupState.Stage.WAITING, SetupState.Problem.DIALOG_CLOSED, R.string.pairing_no_dialog)
+                }
                 return@execute
             }
             val adb = LocalAdb.get(this)
@@ -154,11 +210,11 @@ class PairingService : Service() {
                 adb.pair(pairingHost?.takeIf { typed.port == null } ?: "127.0.0.1", port, typed.code)
             } catch (e: Exception) {
                 Log.w(TAG, "Pairing failed", e)
-                main.post { retry(SetupState.Stage.CODE, SetupState.Problem.PAIRING_FAILED, R.string.pairing_failed) }
+                main.post { retry(SetupState.Stage.CODE, SetupState.Problem.PAIRING_FAILED) }
                 return@execute
             }
             Log.i(TAG, "Paired with adbd")
-            main.post { show(SetupState.Stage.WORKING, null, R.string.pairing_granting) }
+            main.post { show(SetupState.Stage.WORKING, message = R.string.pairing_granting) }
 
             // adbd needs a moment after pairing before it accepts the new key.
             var result = LocalAdb.GrantResult.FAILED
@@ -175,13 +231,13 @@ class PairingService : Service() {
         }
     }
 
-    private fun retry(stage: SetupState.Stage, problem: SetupState.Problem, message: Int) {
+    private fun retry(stage: SetupState.Stage, problem: SetupState.Problem, message: Int? = null) {
         if (finished) return
         busy = false
         attemptFailed = problem == SetupState.Problem.PAIRING_FAILED
         // A failed attempt closes the system's dialog; whether a new one is open shows the port.
         val actual = if (stage == SetupState.Stage.CODE && pairingPort <= 0) SetupState.Stage.WAITING else stage
-        show(actual, problem, message, alert = true)
+        show(actual, problem, alert = true, message = message)
     }
 
     private fun finishGranted() {
@@ -208,7 +264,7 @@ class PairingService : Service() {
             )
             getSystemService(NotificationManager::class.java).notify(
                 RESULT_NOTIFICATION_ID,
-                builder(getString(R.string.pairing_title), getString(outcomeMessage(outcome)))
+                builder(getString(R.string.pairing_title), getString(outcome.text))
                     .setContentIntent(openApp)
                     .setAutoCancel(true)
                     .build(),
@@ -220,6 +276,8 @@ class PairingService : Service() {
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)
+        contentResolver.unregisterContentObserver(settingObserver)
+        getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(wifiCallback)
         pairingMdns?.stop()
         worker.shutdown()
         if (!finished) Setup.update { SetupState() }
@@ -234,10 +292,19 @@ class PairingService : Service() {
         main.postDelayed(giveUp, TIMEOUT_MS)
     }
 
-    private fun show(stage: SetupState.Stage, problem: SetupState.Problem?, message: Int, alert: Boolean = false) {
+    /**
+     * Puts the notification and the app's setup screen in the given state. The wording follows
+     * from the state; [message] replaces it where the state alone does not say enough.
+     */
+    private fun show(
+        stage: SetupState.Stage,
+        problem: SetupState.Problem? = null,
+        alert: Boolean = false,
+        message: Int? = null,
+    ) {
         restartTimeout()
-        // Interrupt only when the notification is the place to act: not while the app shows the same.
-        current = progress(stage, getString(message), alert && !Setup.appVisible)
+        // Interrupt only when the notification is what the user needs: not while the app shows the same.
+        current = progress(stage, problem, message, alert && !Setup.appVisible)
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, current)
         Setup.update { it.copy(running = true, stage = stage, problem = problem) }
     }
@@ -254,26 +321,49 @@ class PairingService : Service() {
         }
     }
 
-    private fun builder(title: String, text: String): Notification.Builder =
+    /** [collapsed] is the single line that is left of [text] while the notification is not expanded. */
+    private fun builder(title: String, text: String, collapsed: String = text): Notification.Builder =
         Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_shield_off)
             .setContentTitle(title)
-            .setContentText(text)
+            .setContentText(collapsed)
             .setStyle(Notification.BigTextStyle().bigText(text))
 
-    private fun progress(stage: SetupState.Stage, text: String, alert: Boolean): Notification {
+    private fun progress(
+        stage: SetupState.Stage,
+        problem: SetupState.Problem?,
+        message: Int?,
+        alert: Boolean,
+    ): Notification {
+        val working = stage == SetupState.Stage.WORKING
         val codeWanted = stage == SetupState.Stage.CODE
-        // While the code is awaited the title itself says where it goes; it is all a collapsed pop-up shows.
-        val title = getString(if (codeWanted) R.string.pairing_title_code else R.string.pairing_title)
-        // Opening the app from here would close the pairing dialog, so a tap only shows a hint.
-        val hintIntent = PendingIntent.getForegroundService(
-            this, 3, Intent(this, PairingService::class.java).setAction(ACTION_HINT),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        val step = step().also { shownStep = it }
+        // The title is all a collapsed pop-up shows, so it carries the instruction itself.
+        val title = getString(if (working) R.string.pairing_title else step.title)
+        val text = getString(
+            message ?: problem?.text ?: if (working) R.string.pairing_working else step.text,
         )
-        val builder = builder(title, text)
-            .setContentIntent(hintIntent)
+        // A tap leads to the settings page the instruction is about. Not once the pairing dialog
+        // is up, though: anything opening then would close it, so that tap only shows a hint.
+        val tapIntent = if (working || codeWanted) {
+            PendingIntent.getForegroundService(
+                this, 3, Intent(this, PairingService::class.java).setAction(ACTION_HINT),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        } else {
+            PendingIntent.getActivity(
+                this, 10 + step.ordinal, SystemActions.setupSettingsIntent(step),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+        }
+        // Collapsed, the instruction for the code would be cut off before it names the button.
+        val collapsed = if (codeWanted && problem == null && message == null) getString(R.string.step_code_short) else text
+        val builder = builder(title, text, collapsed)
+            .setContentIntent(tapIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(!alert)
+            // Shown at once rather than after the usual delay for service notifications: it is the guide.
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
         if (codeWanted) {
             val replyIntent = PendingIntent.getForegroundService(
                 this, 1, Intent(this, PairingService::class.java).setAction(ACTION_REPLY),
@@ -304,30 +394,18 @@ class PairingService : Service() {
         private const val NOTIFICATION_ID = 2
         private const val RESULT_NOTIFICATION_ID = 3
         private const val KEY_CODE = "code"
-        private const val EXTRA_CODE = "code"
         private const val ACTION_START = "io.github.iwaneez.privatedns.action.PAIRING_START"
         private const val ACTION_REPLY = "io.github.iwaneez.privatedns.action.PAIRING_REPLY"
         private const val ACTION_CANCEL = "io.github.iwaneez.privatedns.action.PAIRING_CANCEL"
         private const val ACTION_HINT = "io.github.iwaneez.privatedns.action.PAIRING_HINT"
         private const val TIMEOUT_MS = 10 * 60 * 1000L
         private const val GRANT_ATTEMPTS = 4
-
-        fun outcomeMessage(outcome: SetupState.Outcome): Int = when (outcome) {
-            SetupState.Outcome.DONE -> R.string.pairing_done
-            SetupState.Outcome.DONE_WIRELESS_OFF -> R.string.pairing_done_wireless_off
-            SetupState.Outcome.GRANT_FAILED -> R.string.pairing_grant_failed
-            SetupState.Outcome.TIMED_OUT -> R.string.pairing_timed_out
-        }
+        private const val SILENT_GRANT_ATTEMPTS = 2
+        private const val SETTLE_MS = 1000L
 
         fun start(context: Context) = send(context, Intent(context, PairingService::class.java).setAction(ACTION_START))
 
         fun cancel(context: Context) = send(context, Intent(context, PairingService::class.java).setAction(ACTION_CANCEL))
-
-        /** A code typed in the app, which only works while the app is shown next to Settings. */
-        fun submitCode(context: Context, code: String) = send(
-            context,
-            Intent(context, PairingService::class.java).setAction(ACTION_REPLY).putExtra(EXTRA_CODE, code),
-        )
 
         private fun send(context: Context, intent: Intent) {
             context.startForegroundService(intent)

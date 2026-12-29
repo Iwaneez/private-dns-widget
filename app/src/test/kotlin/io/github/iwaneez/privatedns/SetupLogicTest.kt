@@ -31,21 +31,38 @@ class SetupLogicTest {
     }
 
     @Test
-    fun `steps follow the system settings in order`() {
-        assertEquals(SetupStep.DEVELOPER_OPTIONS, currentSetupStep(false, false, false))
-        assertEquals(SetupStep.WIRELESS_DEBUGGING, currentSetupStep(true, false, false))
-        assertEquals(SetupStep.PAIRING_CODE, currentSetupStep(true, true, false))
+    fun `a pasted code may be grouped`() {
+        assertEquals(PairingCode("123456", null), PairingCode.parse("123 456"))
+        assertEquals(PairingCode("123456", null), PairingCode.parse("123-456"))
+        assertNull(PairingCode.parse("123 45"))
+        assertNull(PairingCode.parse("123 4567"))
     }
 
     @Test
-    fun `an unreadable wireless debugging setting does not skip its step`() {
-        assertEquals(SetupStep.WIRELESS_DEBUGGING, currentSetupStep(true, null, false))
+    fun `the next step skips everything that is already done`() {
+        assertEquals(SetupStep.DEVELOPER_OPTIONS, nextSetupStep(false, false, true, false))
+        assertEquals(SetupStep.WIRELESS_DEBUGGING, nextSetupStep(true, false, true, false))
+        assertEquals(SetupStep.OPEN_PAIRING, nextSetupStep(true, true, true, false))
+        assertEquals(SetupStep.ENTER_CODE, nextSetupStep(true, true, true, true))
+    }
+
+    @Test
+    fun `wifi comes first only where wireless debugging still has to be switched on`() {
+        assertEquals(SetupStep.CONNECT_WIFI, nextSetupStep(true, false, false, false))
+        assertEquals(SetupStep.CONNECT_WIFI, nextSetupStep(true, null, false, false))
+        assertEquals(SetupStep.DEVELOPER_OPTIONS, nextSetupStep(false, false, false, false))
+        assertEquals(SetupStep.OPEN_PAIRING, nextSetupStep(true, true, false, false))
+    }
+
+    @Test
+    fun `an unreadable wireless debugging setting asks for both it and the pairing`() {
+        assertEquals(SetupStep.WIRELESS_AND_PAIRING, nextSetupStep(true, null, true, false))
     }
 
     @Test
     fun `an open pairing dialog proves the earlier steps`() {
-        assertEquals(SetupStep.PAIRING_CODE, currentSetupStep(false, null, true))
-        assertEquals(SetupStep.PAIRING_CODE, currentSetupStep(true, false, true))
+        assertEquals(SetupStep.ENTER_CODE, nextSetupStep(false, null, false, true))
+        assertEquals(SetupStep.ENTER_CODE, nextSetupStep(true, false, true, true))
     }
 
     @Test

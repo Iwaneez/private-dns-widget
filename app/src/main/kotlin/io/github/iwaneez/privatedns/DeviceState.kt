@@ -3,6 +3,7 @@ package io.github.iwaneez.privatedns
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.Uri
 import android.provider.Settings
 
@@ -31,10 +32,20 @@ object DeviceState {
         false
     }
 
-    /** Wireless debugging can only be switched on while the phone is on Wi-Fi. */
+    /** Matches every Wi-Fi connection, for callbacks that tell when [onWifi] may have changed. */
+    val wifiRequest: NetworkRequest
+        get() = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
+
+    /**
+     * Wireless debugging can only be switched on while the phone is connected to Wi-Fi. That
+     * Wi-Fi need not be the phone's route to the internet, so the active network is not the test.
+     */
     fun onWifi(context: Context): Boolean {
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
-        val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
-        return capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+        // Deprecated in favour of callbacks, which cannot answer on the spot.
+        @Suppress("DEPRECATION")
+        return connectivity.allNetworks.any {
+            connectivity.getNetworkCapabilities(it)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+        }
     }
 }

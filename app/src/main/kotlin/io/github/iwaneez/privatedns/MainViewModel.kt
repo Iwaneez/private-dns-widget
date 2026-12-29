@@ -4,7 +4,6 @@ import android.app.Application
 import android.database.ContentObserver
 import android.net.ConnectivityManager
 import android.net.Network
-import android.net.NetworkCapabilities
 import android.os.Handler
 import android.os.Looper
 import androidx.lifecycle.AndroidViewModel
@@ -21,6 +20,8 @@ data class UiState(
     /** The hostname this app switches to. */
     val hostname: String?,
     val autoVpn: Boolean,
+    /** The phone's colour palette instead of the app's own colours, in the app and on the widget. */
+    val dynamicColors: Boolean,
     val developerOptions: Boolean,
     val wirelessDebugging: Boolean?,
     val onWifi: Boolean,
@@ -42,7 +43,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) = refreshLater()
         override fun onLost(network: Network) = refreshLater()
-        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) = refreshLater()
     }
 
     init {
@@ -53,7 +53,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             DeviceState.developerOptionsUri,
             DeviceState.wirelessDebuggingUri,
         ).forEach { resolver.registerContentObserver(it, false, settingObserver) }
-        app.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(networkCallback)
+        app.getSystemService(ConnectivityManager::class.java)
+            .registerNetworkCallback(DeviceState.wifiRequest, networkCallback)
     }
 
     override fun onCleared() {
@@ -77,7 +78,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Network callbacks arrive on a binder thread.
+    // Wi-Fi callbacks arrive on a binder thread.
     private fun refreshLater() {
         handler.post { refresh() }
     }
@@ -103,12 +104,19 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         refresh()
     }
 
+    fun setDynamicColors(enabled: Boolean) {
+        Prefs.setDynamicColors(app, enabled)
+        DnsController.notifyChanged(app)
+        refresh()
+    }
+
     private fun read() = UiState(
         canWrite = PrivateDns.canWrite(app),
         mode = PrivateDns.mode(app),
         systemHostname = PrivateDns.systemHostname(app),
         hostname = DnsController.hostname(app),
         autoVpn = Prefs.autoVpn(app),
+        dynamicColors = Prefs.dynamicColors(app),
         developerOptions = DeviceState.developerOptions(app),
         wirelessDebugging = DeviceState.wirelessDebugging(app),
         onWifi = DeviceState.onWifi(app),

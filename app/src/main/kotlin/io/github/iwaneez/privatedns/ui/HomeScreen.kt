@@ -26,6 +26,9 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
@@ -59,6 +62,7 @@ import io.github.iwaneez.privatedns.DnsController
 import io.github.iwaneez.privatedns.MainViewModel
 import io.github.iwaneez.privatedns.PrivateDns
 import io.github.iwaneez.privatedns.R
+import io.github.iwaneez.privatedns.StateColors
 import io.github.iwaneez.privatedns.SystemActions
 import io.github.iwaneez.privatedns.UiState
 import kotlinx.coroutines.launch
@@ -118,6 +122,9 @@ fun HomeScreen(ui: UiState, viewModel: MainViewModel, snackbar: SnackbarHostStat
                 Text(stringResource(R.string.auto_switch))
             }
 
+            SectionHeader(stringResource(R.string.colors_label))
+            ColorChoice(dynamic = ui.dynamicColors, onChange = viewModel::setDynamicColors)
+
             SectionHeader(stringResource(R.string.shortcuts_label))
             ShortcutItem(stringResource(R.string.add_widget)) {
                 if (!SystemActions.requestAddWidget(context)) say(R.string.add_widget_manual)
@@ -144,9 +151,10 @@ fun HomeScreen(ui: UiState, viewModel: MainViewModel, snackbar: SnackbarHostStat
 private fun StatusCard(ui: UiState, onToggle: () -> Unit) {
     val custom = ui.mode == PrivateDns.Mode.HOSTNAME
     val colors = MaterialTheme.colorScheme
-    // "On" looks the same here as on the widget: white on green.
-    val onBackground = colorResource(R.color.widget_on_bg)
-    val onContent = colorResource(R.color.widget_on_text)
+    // "On" is painted exactly as on the widget, in whichever colours the user picked.
+    val on = StateColors.of(dynamic = ui.dynamicColors, on = true)
+    val onBackground = colorResource(on.background)
+    val onContent = colorResource(on.text)
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -235,6 +243,37 @@ private fun HostnameField(saved: String, onSave: (String) -> Boolean) {
         ),
         keyboardActions = KeyboardActions(onDone = { if (changed) save() else focus.clearFocus() }),
     )
+}
+
+/** One choice for the whole app and the widget: the app's own colours or the phone's palette. */
+@Composable
+private fun ColorChoice(dynamic: Boolean, onChange: (Boolean) -> Unit) {
+    Column(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+            SegmentedButton(
+                selected = !dynamic,
+                onClick = { onChange(false) },
+                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
+            ) {
+                Text(stringResource(R.string.colors_default))
+            }
+            SegmentedButton(
+                selected = dynamic,
+                onClick = { onChange(true) },
+                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
+            ) {
+                Text(stringResource(R.string.colors_dynamic))
+            }
+        }
+        Text(
+            stringResource(R.string.colors_help),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

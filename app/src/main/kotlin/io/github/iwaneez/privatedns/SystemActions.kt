@@ -1,7 +1,7 @@
 package io.github.iwaneez.privatedns
 
 import android.annotation.SuppressLint
-import android.app.Activity
+import android.app.NotificationManager
 import android.app.StatusBarManager
 import android.appwidget.AppWidgetManager
 import android.content.ActivityNotFoundException
@@ -29,22 +29,33 @@ object SystemActions {
             .setPrimaryClip(ClipData.newPlainText("adb", adbCommand(context)))
     }
 
-    /**
-     * Opens the settings page the setup needs next, beside this app where the device supports
-     * split screen: the pairing code is only valid while Settings stays on screen.
-     */
-    fun openSetupSettings(activity: Activity, developerOptions: Boolean) {
-        val adjacent = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT
-        val intent = if (developerOptions) {
-            Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).putExtra(EXTRA_HIGHLIGHT, "toggle_adb_wireless")
-        } else {
+    /** The settings page on which [step] is done. */
+    fun setupSettingsIntent(step: SetupStep): Intent = when (step) {
+        SetupStep.CONNECT_WIFI -> Intent(Settings.ACTION_WIFI_SETTINGS)
+        SetupStep.DEVELOPER_OPTIONS ->
             Intent(Settings.ACTION_DEVICE_INFO_SETTINGS).putExtra(EXTRA_HIGHLIGHT, "build_number")
-        }
+        else ->
+            Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS).putExtra(EXTRA_HIGHLIGHT, "toggle_adb_wireless")
+    }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    fun openSetupSettings(context: Context, step: SetupStep) {
         try {
-            activity.startActivity(intent.addFlags(adjacent))
+            context.startActivity(setupSettingsIntent(step))
         } catch (e: ActivityNotFoundException) {
-            activity.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(adjacent))
+            context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
+    }
+
+    /** The setup is driven by a notification, so it cannot run while the app's notifications are off. */
+    fun notificationsEnabled(context: Context): Boolean =
+        context.getSystemService(NotificationManager::class.java).areNotificationsEnabled()
+
+    fun openNotificationSettings(context: Context) {
+        context.startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
     }
 
     /** False if the launcher cannot pin widgets, in which case the user has to add it by hand. */

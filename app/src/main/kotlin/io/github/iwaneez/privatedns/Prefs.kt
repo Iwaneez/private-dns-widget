@@ -7,6 +7,7 @@ import androidx.core.content.edit
 object Prefs {
     private const val KEY_HOSTNAME = "hostname"
     private const val KEY_AUTO_VPN = "auto_vpn"
+    private const val KEY_DYNAMIC_COLORS = "dynamic_colors"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences("settings", Context.MODE_PRIVATE)
@@ -22,5 +23,12 @@ object Prefs {
 
     fun setAutoVpn(context: Context, enabled: Boolean) {
         prefs(context).edit { putBoolean(KEY_AUTO_VPN, enabled) }
+    }
+
+    /** False for the app's own green, true for the phone's colour palette (Material You). */
+    fun dynamicColors(context: Context): Boolean = prefs(context).getBoolean(KEY_DYNAMIC_COLORS, false)
+
+    fun setDynamicColors(context: Context, enabled: Boolean) {
+        prefs(context).edit { putBoolean(KEY_DYNAMIC_COLORS, enabled) }
     }
 }

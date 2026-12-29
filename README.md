@@ -14,6 +14,8 @@ no Modes and Routines action for the setting.
 - **Quick Settings button** – same switch in the quick panel; lit while the custom DNS is on.
 - **Automatic switching with VPN** – while any VPN is connected Private DNS is set to
   Automatic; when the last VPN disconnects the custom hostname is restored.
+- **Your choice of colours** – the app's own green or the phone's colour palette
+  (Material You), applied to the app and the widget alike.
 
 The hostname is taken from what is already set in system settings and can be changed in the app.
 
@@ -24,16 +26,19 @@ The hostname is taken from what is already set in system settings and can be cha
    in a normal dialog, so it has to be granted once through ADB. The app can do that itself,
    on the phone, with no computer and no second app:
 
-   1. Connect to Wi‑Fi, open the app and tap **Start**. The app opens the right Settings
-      page and shows which step is next; the steps tick themselves off.
-   2. Turn on *Developer options* (*About phone → Software information*, tap *Build
-      number* seven times) and, inside them, **Wireless debugging**.
-   3. In *Wireless debugging* tap **Pair device with pairing code** and keep Settings on
-      screen. Android closes that dialog, and cancels the code, as soon as Settings leaves
-      the screen.
-   4. Enter the 6‑digit code: drag the *Private DNS Switch* notification downwards and tap
-      **Enter code**. With the app and Settings side by side in split screen, the app
-      shows a field for it instead.
+   Connect to Wi‑Fi, open the app and tap **Start**. Settings opens, and a notification
+   from the app says what to do there, one thing at a time. It follows along as you go and
+   never mentions what is already in place:
+
+   - turn on *Developer options* (*About phone → Software information*, tap *Build
+     number* seven times),
+   - turn on **Wireless debugging** inside them,
+   - tap the words *Wireless debugging* and then **Pair device with pairing code**,
+   - expand the notification, tap **Enter code** and type or paste the 6‑digit code.
+
+   The code goes into the notification because Android closes the pairing dialog, and
+   cancels its code, as soon as anything else comes to the front. For the same reason the
+   setup needs the app's notifications to be allowed.
 
    The app pairs with the phone's own ADB service and grants itself the permission. The
    setup screen then disappears for good, and Wireless debugging is switched off again if
@@ -64,7 +69,7 @@ it works with any VPN app. The switch happens the moment the VPN tunnel comes up
 that checks Private DNS *before* it even starts connecting still needs a tap on the widget first.
 
 The on-device setup is a small ADB client inside the app: it finds the phone's own
-Wireless debugging service over mDNS, pairs with it using the code you type, connects over
+Wireless debugging service over mDNS, pairs with it using the code you enter, connects over
 TLS and runs the same `pm grant` command you would run from a computer. Its key pair stays
 in the app's private storage.
 
