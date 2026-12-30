@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Private DNS Switch</string>
+
+    <string name="mode_automatic">Automatic</string>
+    <string name="mode_off">Off</string>
+    <string name="mode_custom">Custom DNS</string>
+
+    <string name="status_custom">Custom DNS is on</string>
+    <string name="status_automatic">Private DNS: Automatic</string>
+    <string name="status_off">Private DNS: Off</string>
+    <string name="status_custom_inactive">Custom DNS is not in use</string>
+    <string name="setup_title">One-time setup</string>
+    <string name="setup_computer_text">Enable USB debugging on the phone, connect it and run:</string>
+    <string name="channel_setup_name">One-time setup</string>
+    <string name="pairing_title">Private DNS Switch setup</string>
+    <string name="pairing_enter_code_action">Enter code</string>
+    <string name="pairing_code_hint">Pairing code</string>
+    <string name="pairing_working">Pairing…</string>
+    <string name="pairing_granting">Paired. Granting the permission…</string>
+    <string name="pairing_grant_failed">Paired, but the permission could not be granted. Turn Wireless debugging off and on, then start the setup again.</string>
+    <string name="pairing_done">Done. Private DNS Switch is ready; you can turn Wireless debugging off again.</string>
+    <string name="pairing_timed_out">The setup timed out. Start it again.</string>
+    <string name="copy_command">Copy</string>
+
+    <string name="hostname_label">Hostname</string>
+    <string name="hostname_saved">Hostname saved</string>
+
+    <string name="auto_label">VPN</string>
+    <string name="auto_switch">Switch automatically with VPN</string>
+    <string name="auto_description">When any VPN connects, Private DNS goes to Automatic. When the VPN disconnects, your custom DNS comes back on.</string>
+    <string name="battery_hint">Set the app\'s battery usage to Unrestricted so automatic switching keeps working.</string>
+
+    <string name="shortcuts_label">Shortcuts</string>
+    <string name="add_widget">Add home screen widget</string>
+    <string name="add_tile">Add Quick Settings button</string>
+    <string name="add_widget_manual">Long-press the home screen, choose Widgets and pick Private DNS Switch.</string>
+    <string name="tile_already_added">The button is already in your quick panel.</string>
+
+    <string name="error_no_permission">Finish the one-time setup in the app first.</string>
+    <string name="error_no_hostname">Enter your custom DNS hostname in the app first.</string>
+    <string name="error_failed">Could not change Private DNS.</string>
+    <string name="error_invalid_hostname">That doesn\'t look like a hostname.</string>
+
+    <string name="widget_label">Private DNS switch</string>
+    <string name="widget_description">Tap to switch between your custom DNS and Automatic.</string>
+    <string name="widget_title" translatable="false">Private DNS</string>
+    <string name="widget_short_custom">DNS on</string>
+    <string name="widget_short_automatic">Auto</string>
+    <string name="widget_setup_needed">Tap to finish setup</string>
+    <string name="widget_setup_short">Setup</string>
+
+    <string name="tile_label" translatable="false">Private DNS</string>
+
+    <string name="channel_auto_name">Automatic switching</string>
+    <string name="notification_auto_title">Watching for VPN</string>
+    <string name="notification_auto_text">Private DNS switches to Automatic while a VPN is on.</string>
+
+    <string name="setup_start">Start</string>
+    <string name="setup_computer">Set up from a computer</string>
+    <string name="close">Close</string>
+    <string name="pairing_done_wireless_off">Done. Private DNS Switch is ready and Wireless debugging is off again.</string>
+    <string name="hostname_section">Custom DNS</string>
+    <string name="hostname_help">The DNS-over-TLS hostname of your provider, for example your AdGuard DNS address.</string>
+    <string name="save">Save</string>
+    <string name="version">Version %1$s</string>
+    <string name="setup_text">Android lets an app change Private DNS only with a permission that no ordinary dialog can grant. The app can grant it to itself through Wireless debugging, which is built into the phone. No computer is needed, and it is done only once.\n\nTap Start and Settings opens. A notification from this app then tells you what to do there, one thing at a time, and at the end it takes the pairing code that Settings shows you.</string>
+    <string name="setup_remaining_all">Ahead of you: turning on Developer options, then Wireless debugging inside them, and typing in the pairing code.</string>
+    <string name="setup_remaining_wireless">Developer options are already on. What is left is turning on Wireless debugging inside them and typing in the pairing code.</string>
+    <string name="setup_remaining_code">Wireless debugging is already on. What is left is opening its pairing dialog and typing in the code.</string>
+    <string name="setup_now">What to do now</string>
+    <string name="setup_open_settings">Open Settings</string>
+    <string name="setup_follow_notification">The app’s notification says the same, so there is no need to come back here. It changes as things get done, and the pairing code goes straight into it.</string>
+    <string name="setup_notifications_needed">This cannot work without notifications: the pairing code can only be entered in a notification, because Settings has to stay open meanwhile. Allow notifications for the app, then tap Start again.</string>
+    <string name="setup_allow_notifications">Allow notifications</string>
+
+    <string name="step_wifi_title">Connect to Wi‑Fi</string>
+    <string name="step_wifi_text">Wireless debugging can only be turned on while the phone is on Wi‑Fi.</string>
+    <string name="step_developer_title">Turn on Developer options</string>
+    <string name="step_developer_text">In Settings open About phone › Software information and tap Build number 7 times.</string>
+    <string name="step_wireless_title">Turn on Wireless debugging</string>
+    <string name="step_wireless_text">It is in Developer options. The phone asks whether to allow it on this Wi‑Fi network; confirm that.</string>
+    <string name="step_pairing_title">Open pairing with a code</string>
+    <string name="step_pairing_text">In Developer options tap the words “Wireless debugging” (not the switch), then “Pair device with pairing code”.</string>
+    <string name="step_wireless_pairing_title">Turn on Wireless debugging and open pairing</string>
+    <string name="step_wireless_pairing_text">In Developer options turn on Wireless debugging. Then tap its name and “Pair device with pairing code”.</string>
+    <string name="step_code_title">Enter the pairing code here</string>
+    <string name="step_code_text">Expand this notification and tap “Enter code”. Type or paste the code from the dialog in Settings. Keep Settings open, or the code stops being valid.</string>
+    <string name="step_code_short">Expand and tap “Enter code”</string>
+    <string name="pairing_tap_hint">Stay in Settings. Expand the notification (drag it downwards) and tap “Enter code”.</string>
+    <string name="pairing_bad_code">That is not a 6‑digit code. Tap “Enter code” and try again.</string>
+    <string name="pairing_failed">That code did not match. Open “Pair device with pairing code” again and enter the new code.</string>
+    <string name="pairing_dialog_closed">The dialog with the code closed because Settings left the screen, so that code is no longer valid. Open “Pair device with pairing code” again and keep Settings open.</string>
+    <string name="pairing_no_dialog">The pairing dialog was not found. Keep “Pair device with pairing code” open, or enter the code followed by the port shown there (e.g. 123456 37215).</string>
+
+    <string name="colors_label">Colours</string>
+    <string name="colors_default">Default</string>
+    <string name="colors_dynamic">From wallpaper</string>
+    <string name="colors_help">Default is the app’s own green. “From wallpaper” takes over the phone’s colour palette (Wallpaper and style › Colour palette). The choice applies to the app and to the widget.</string>
+</resources>

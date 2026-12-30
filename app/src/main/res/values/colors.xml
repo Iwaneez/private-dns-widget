@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">@color/widget_on_bg</color>
+    <color name="window_background">@android:color/system_neutral1_50</color>
+
+    <!-- The app's own colours, the default. The widget and the status card share them: "on" is
+         white on green in both themes. -->
+    <color name="widget_on_bg">#1B8755</color>
+    <color name="widget_on_text">#FFFFFF</color>
+    <color name="widget_on_subtext">#D6F0E2</color>
+    <color name="widget_off_bg">#F4F6F5</color>
+    <color name="widget_off_text">#1B1F1D</color>
+    <color name="widget_off_subtext">#56605B</color>
+
+    <!-- The alternative the user can pick: the phone's colour palette (Material You). -->
+    <color name="widget_dynamic_on_bg">@android:color/system_accent1_600</color>
+    <color name="widget_dynamic_on_text">@android:color/system_accent1_0</color>
+    <color name="widget_dynamic_on_subtext">@android:color/system_accent1_100</color>
+    <color name="widget_dynamic_off_bg">@android:color/system_neutral1_50</color>
+    <color name="widget_dynamic_off_text">@android:color/system_neutral1_900</color>
+    <color name="widget_dynamic_off_subtext">@android:color/system_neutral2_700</color>
+</resources>

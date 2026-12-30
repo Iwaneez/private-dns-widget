@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="window_background">@android:color/system_neutral1_900</color>
+
+    <color name="widget_off_bg">#262B28</color>
+    <color name="widget_off_text">#E6EAE7</color>
+    <color name="widget_off_subtext">#A7B1AB</color>
+
+    <color name="widget_dynamic_on_bg">@android:color/system_accent1_200</color>
+    <color name="widget_dynamic_on_text">@android:color/system_accent1_800</color>
+    <color name="widget_dynamic_on_subtext">@android:color/system_accent1_700</color>
+    <color name="widget_dynamic_off_bg">@android:color/system_neutral1_800</color>
+    <color name="widget_dynamic_off_text">@android:color/system_neutral1_50</color>
+    <color name="widget_dynamic_off_subtext">@android:color/system_neutral2_200</color>
+</resources>
