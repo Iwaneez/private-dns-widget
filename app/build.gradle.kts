@@ -8,9 +8,12 @@ plugins {
 // A stable signing key keeps the ADB-granted WRITE_SECURE_SETTINGS permission across updates.
 // It is supplied from outside the repository (CI secrets or a local, git-ignored file);
 // without it the build falls back to the machine's debug key.
-val signingStoreFile = rootProject.file(System.getenv("SIGNING_STORE_FILE") ?: "signing/release.keystore")
-val signingStorePassword: String? = System.getenv("SIGNING_STORE_PASSWORD")
-val hasReleaseKey = signingStoreFile.isFile && !signingStorePassword.isNullOrEmpty()
+// CI passes a secret that is not set as an empty string, so empty counts as absent.
+fun env(name: String): String? = System.getenv(name)?.takeIf { it.isNotBlank() }
+
+val signingStoreFile = rootProject.file(env("SIGNING_STORE_FILE") ?: "signing/release.keystore")
+val signingStorePassword: String? = env("SIGNING_STORE_PASSWORD")
+val hasReleaseKey = signingStoreFile.isFile && signingStorePassword != null
 
 android {
     namespace = "io.github.iwaneez.privatedns"
@@ -38,8 +41,8 @@ android {
             create("release") {
                 storeFile = signingStoreFile
                 storePassword = signingStorePassword
-                keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: "release"
-                keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: signingStorePassword
+                keyAlias = env("SIGNING_KEY_ALIAS") ?: "release"
+                keyPassword = env("SIGNING_KEY_PASSWORD") ?: signingStorePassword
             }
         }
     }
